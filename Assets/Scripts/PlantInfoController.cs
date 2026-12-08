@@ -8,6 +8,9 @@ public class PlantInfoController : MonoBehaviour
     public TMP_Text plantName, introduction;
     public Image plantImage;
     public Sprite[] pictures = new Sprite[5];
+    public Texture2D[] textures = new Texture2D[5];
+    private Sprite generatedSprite;
+    private TMP_FontAsset fallbackFont;
     [Range(1,5)] public int previewId = 1;
     public static int SelectedPlantId { get; private set; }
     static readonly string[] Names = {"美人樹","合子草","土丁桂","水丁香","臺灣水龍"};
@@ -24,14 +27,54 @@ public class PlantInfoController : MonoBehaviour
         SelectedPlantId = id;
         SceneManager.LoadScene("S3");
     }
-    void Start() { ShowPlant(SelectedPlantId == 0 ? previewId : SelectedPlantId); }
+    void Start()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current == null)
+        {
+            var events = new GameObject("S3 EventSystem");
+            events.AddComponent<UnityEngine.EventSystems.EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            var module = events.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            module.AssignDefaultActions();
+#else
+            events.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+#endif
+        }
+        try
+        {
+            var font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC","Noto Sans TC","PingFang TC"}, 32);
+            if (font != null && font.HasCharacter('植'))
+            {
+                fallbackFont = TMP_FontAsset.CreateFontAsset(font);
+                foreach (var label in GetComponentsInChildren<TMP_Text>(true))
+                    label.font = fallbackFont;
+            }
+        }
+        catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
+        ShowPlant(SelectedPlantId == 0 ? previewId : SelectedPlantId);
+    }
+    void OnDestroy() { if (generatedSprite) Destroy(generatedSprite); }
     public void ShowPlant(int id)
     {
         if (id < 1 || id > 5) return;
         int i = id - 1;
         if (plantName) plantName.text = Names[i];
         if (introduction) introduction.text = Descriptions[i];
-        if (plantImage) { plantImage.sprite = pictures != null && i < pictures.Length ? pictures[i] : null; plantImage.preserveAspect = true; plantImage.enabled = plantImage.sprite != null; }
+        if (plantImage)
+        {
+            if (generatedSprite) Destroy(generatedSprite);
+            generatedSprite = null;
+            var sprite = pictures != null && i < pictures.Length ? pictures[i] : null;
+            if (!sprite && textures != null && i < textures.Length && textures[i])
+            {
+                var tex = textures[i];
+                generatedSprite = Sprite.Create(tex, new Rect(0,0,tex.width,tex.height), new Vector2(.5f,.5f));
+                sprite = generatedSprite;
+            }
+            plantImage.sprite = sprite;
+            plantImage.preserveAspect = true;
+            plantImage.enabled = sprite != null;
+        }
     }
     public void Home() { SelectedPlantId = 0; SceneManager.LoadScene("S1"); }
     public void Library() { SelectedPlantId = 0; SceneManager.LoadScene("S4"); }
