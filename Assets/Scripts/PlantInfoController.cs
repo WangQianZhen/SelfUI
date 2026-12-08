@@ -74,7 +74,25 @@ public class PlantInfoController : MonoBehaviour
             plantImage.sprite = sprite;
             plantImage.preserveAspect = true;
             plantImage.enabled = sprite != null;
+            if (sprite) FitPlantImage(sprite);
+
         }
+    }
+    void FitPlantImage(Sprite sprite)
+    {
+        var rect = plantImage.rectTransform;
+        var parent = rect.parent as RectTransform;
+        if (!parent || sprite.rect.height <= 0) return;
+        float aspect = sprite.rect.width / sprite.rect.height;
+        float width = Mathf.Min(parent.rect.width * .84f, parent.rect.height * .42f * aspect);
+        if (width <= 0) return;
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f,.64f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(width, width / aspect);
+    }
+    void LateUpdate()
+    {
+        if (plantImage && plantImage.sprite) FitPlantImage(plantImage.sprite);
     }
     public void Home() { SelectedPlantId = 0; SceneManager.LoadScene("S1"); }
     public void Library() { SelectedPlantId = 0; SceneManager.LoadScene("S4"); }
