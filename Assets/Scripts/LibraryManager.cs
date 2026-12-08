@@ -14,13 +14,14 @@ public class LibraryManager : MonoBehaviour
     private readonly GameObject[] locks = new GameObject[PlantCount];
     private readonly Image[] pictures = new Image[PlantCount];
     private Text counter;
+    private readonly Text[] plantNames = new Text[PlantCount];
     private RectTransform fill;
     private Font font;
     private Sprite rounded;
     private bool built;
     private static readonly Color Green = new Color32(80,103,54,255);
     private static readonly Color Pale = new Color32(225,231,230,255);
-    private static readonly Color Dark = new Color32(48,55,43,255);
+    private static readonly Color Dark = new Color32(47,55,42,255);
     public static bool IsCollected(int id) => id >= 0 && id < PlantCount && PlayerPrefs.GetInt(Prefix + id, 0) == 1;
     public static bool CollectPlant(int id)
     {
@@ -87,6 +88,10 @@ public class LibraryManager : MonoBehaviour
         var scaler=GetComponent<CanvasScaler>();
         if(scaler!=null){scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(398,649);scaler.matchWidthOrHeight=.5f;}
         var root=Rect("LibraryDesign",transform,0,0,398,649);
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = Vector2.zero;
+        root.offsetMax = Vector2.zero;
         Panel("Background",root,0,0,398,649,Color.white,false);
         Panel("LibraryPanel",root,12,16,362,628,Pale);
         Panel("Header",root,12,16,362,62,Green);
@@ -106,13 +111,14 @@ public class LibraryManager : MonoBehaviour
             pictures[i]=Panel("PlantPicture"+i,root,x+3,y+3,155,119,Color.white,false);
             pictures[i].sprite=sprites[i];pictures[i].preserveAspect=true;
             var overlay=Rect("Locked"+i,root,0,0,398,649);locks[i]=overlay.gameObject;
-            Panel("LockShackle",overlay,x+68,y+16,25,25,Color.white);
-            Panel("LockHole",overlay,x+72,y+20,17,19,Dark);
-            Panel("LockBody",overlay,x+65,y+28,31,23,Color.white);
-            Panel("LockInner",overlay,x+69,y+32,23,15,Dark);
-            Panel("Keyhole",overlay,x+78,y+35,5,8,Color.white);
+            var shackle=Panel("LockShackle",overlay,x+69,y+17,23,25,Color.white);
+            Panel("ShackleCutout",overlay,x+73,y+22,15,20,Dark);
+            Panel("LockBody",overlay,x+65,y+30,31,23,Color.white);
+            Panel("Keyhole",overlay,x+78,y+36,5,10,Dark);
             Label("Unknown",overlay,"? ? ?",x,y+65,161,26,20,Color.white);
             Label("LockedLabel",overlay,"未收藏",x,y+90,161,25,16,Color.white);
+            plantNames[i]=Label("PlantName"+i,root,new[]{"美人樹","合子草","土丁桂","水丁香","臺灣水龍"}[i],x+5,y+95,151,26,16,Green);
+            plantNames[i].gameObject.SetActive(false);
         }
         ButtonAt("Exit",root,"Exit",27,577,332,52,ExitApp,true);
         if(EventSystem.current==null){
@@ -127,7 +133,7 @@ public class LibraryManager : MonoBehaviour
         int count=0;
         for(int i=0;i<PlantCount;i++){
             bool collected=IsCollected(i);if(collected)count++;
-            if(built){pictures[i].gameObject.SetActive(collected);locks[i].SetActive(!collected);cards[i].color=collected?Color.white:Dark;}
+            if(built){pictures[i].gameObject.SetActive(collected);locks[i].SetActive(!collected);plantNames[i].gameObject.SetActive(collected);cards[i].color=collected?Color.white:Dark;}
         }
         if(counter!=null)counter.text=$"({count}/{PlantCount})";
         if(fill!=null)fill.anchorMax=new Vector2(count/(float)PlantCount,1);
