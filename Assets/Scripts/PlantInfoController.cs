@@ -11,8 +11,6 @@ public class PlantInfoController : MonoBehaviour
     public Texture2D[] textures = new Texture2D[5];
     private Sprite generatedSprite;
     private TMP_FontAsset fallbackFont;
-    private TMP_Text pageLabel;
-    public int CurrentPlantId { get; private set; } = 1;
     [Range(1,5)] public int previewId = 1;
     public static int SelectedPlantId { get; private set; }
     static readonly string[] Names = {"美人樹","合子草","土丁桂","水丁香","臺灣水龍"};
@@ -53,16 +51,12 @@ public class PlantInfoController : MonoBehaviour
             }
         }
         catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
-        CreateNavigation();
         ShowPlant(SelectedPlantId == 0 ? previewId : SelectedPlantId);
     }
     void OnDestroy() { if (generatedSprite) Destroy(generatedSprite); }
     public void ShowPlant(int id)
     {
         if (id < 1 || id > 5) return;
-        CurrentPlantId = id;
-        SelectedPlantId = id;
-        if (pageLabel) pageLabel.text = id + " / " + Names.Length;
         int i = id - 1;
         if (plantName) plantName.text = Names[i];
         if (introduction) introduction.text = Descriptions[i];
@@ -84,54 +78,6 @@ public class PlantInfoController : MonoBehaviour
 
         }
     }
-    public void PreviousPlant() { ShowPlant((CurrentPlantId + Names.Length - 2) % Names.Length + 1); }
-    public void NextPlant() { ShowPlant(CurrentPlantId % Names.Length + 1); }
-
-    void CreateNavigation()
-    {
-        if (transform.Find("PlantNavigation")) return;
-        var root = new GameObject("PlantNavigation", typeof(RectTransform));
-        root.transform.SetParent(transform, false);
-        var bar = (RectTransform)root.transform;
-        bar.anchorMin = new Vector2(.06f,.078f);
-        bar.anchorMax = new Vector2(.94f,.118f);
-        bar.offsetMin = bar.offsetMax = Vector2.zero;
-        TMP_Text Label(Transform parent, string value, Vector2 min, Vector2 max, Color color)
-        {
-            var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(parent, false);
-            var label = go.GetComponent<TextMeshProUGUI>();
-            var rt = label.rectTransform;
-            rt.anchorMin = min; rt.anchorMax = max;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            if (plantName && plantName.font) label.font = plantName.font;
-            label.text = value;
-            label.color = color;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 10; label.fontSizeMax = 20;
-            label.raycastTarget = false;
-            return label;
-        }
-        void AddButton(string name, string value, float left, float right, UnityEngine.Events.UnityAction action)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(bar, false);
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = new Vector2(left,0); rt.anchorMax = new Vector2(right,1);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var bg = go.GetComponent<Image>();
-            bg.color = new Color32(80,103,54,255);
-            var button = go.GetComponent<Button>();
-            button.targetGraphic = bg;
-            button.onClick.AddListener(action);
-            Label(go.transform,value,Vector2.zero,Vector2.one,Color.white);
-        }
-        AddButton("PreviousPlant_btn", "‹ Prev", 0,.34f,PreviousPlant);
-        pageLabel = Label(bar,"1 / 5",new Vector2(.35f,0),new Vector2(.65f,1),new Color32(80,103,54,255));
-        AddButton("NextPlant_btn", "Next ›", .66f,1,NextPlant);
-    }
-
     void FitPlantImage(Sprite sprite)
     {
         var rect = plantImage.rectTransform;
