@@ -51,15 +51,36 @@ public class PlantInfoController : MonoBehaviour
             }
         }
         catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
-        ShowPlant(SelectedPlantId == 0 ? previewId : SelectedPlantId);
+        int id = SelectedPlantId;
+#if UNITY_EDITOR
+        // Direct scene Play is an editor-only preview, not a scan result.
+        if (id == 0) id = previewId;
+#endif
+        if (id >= 1 && id <= Names.Length) ShowPlant(id);
+        else
+        {
+            if (plantName) plantName.text = "尚未辨識植物";
+            if (introduction) introduction.text = "請返回首頁，進入掃描頁面辨識植物。";
+            if (plantImage) plantImage.enabled = false;
+        }
     }
     void OnDestroy() { if (generatedSprite) Destroy(generatedSprite); }
-    public void ShowPlant(int id)
+    private void ShowPlant(int id)
     {
         if (id < 1 || id > 5) return;
         int i = id - 1;
         if (plantName) plantName.text = Names[i];
-        if (introduction) introduction.text = Descriptions[i];
+        if (introduction)
+        {
+            introduction.richText = true;
+            introduction.enableAutoSizing = true;
+            introduction.fontSizeMin = 14;
+            introduction.fontSizeMax = 22;
+            introduction.alignment = TextAlignmentOptions.TopLeft;
+            introduction.text = Descriptions[i]
+                .Replace("外觀特徵：", "<b>外觀特徵</b>\n")
+                .Replace("\n生長環境：", "\n\n<b>生長環境</b>\n");
+        }
         if (plantImage)
         {
             if (generatedSprite) Destroy(generatedSprite);
