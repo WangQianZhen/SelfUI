@@ -19,12 +19,12 @@ public class LibraryTestWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField(Names[i], LibraryManager.IsCollected(i) ? "已收藏" : "未收藏");
             using (new EditorGUI.DisabledScope(LibraryManager.IsCollected(i)))
-                if (GUILayout.Button("解鎖")) { LibraryManager.CollectPlant(i); RefreshScene(); }
+                if (GUILayout.Button("解鎖")) { LibraryManager.CollectScannedPlant(i + 1); RefreshScene(); }
             EditorGUILayout.EndHorizontal();
         }
         if (GUILayout.Button("全部解鎖"))
         {
-            for (int i = 0; i < LibraryManager.PlantCount; i++) LibraryManager.CollectPlant(i);
+            for (int i = 0; i < LibraryManager.PlantCount; i++) LibraryManager.CollectScannedPlant(i + 1);
             RefreshScene();
         }
         if (GUILayout.Button("重置收藏") && EditorUtility.DisplayDialog("重置收藏", "清除本機五種植物收藏紀錄？", "重置", "取消"))
