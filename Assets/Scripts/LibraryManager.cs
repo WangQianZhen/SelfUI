@@ -75,5 +75,5 @@ public class LibraryManager : MonoBehaviour
     }
     public void GoHome() => SceneManager.LoadScene("S1");
     public void GoLibrary() => Refresh();
-    public void ExitApp() => Application.Quit();
+    public void ExitApp() => GoHome();
 }
