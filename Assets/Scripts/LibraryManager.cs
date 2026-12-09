@@ -20,6 +20,31 @@ public class LibraryManager : MonoBehaviour
         PlayerPrefs.Save();
         return true;
     }
+    // Public integration contract: S2/S3 use plant IDs 1 through 5.
+    public static bool CollectScannedPlant(int plantId)
+    {
+        if (plantId < 1 || plantId > PlantCount) return false;
+        bool added = CollectPlant(plantId - 1);
+        if (added)
+            foreach (var manager in Object.FindObjectsByType<LibraryManager>(FindObjectsSortMode.None))
+                manager.Refresh();
+        return added;
+    }
+
+    public static bool IsPlantIdCollected(int plantId)
+        => plantId >= 1 && plantId <= PlantCount && IsCollected(plantId - 1);
+
+    public static int CollectedCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < PlantCount; i++)
+                if (IsCollected(i)) count++;
+            return count;
+        }
+    }
+
     private void OnEnable() => Refresh();
     private void Start()
     {
