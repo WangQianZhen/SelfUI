@@ -21,6 +21,9 @@ public class PlantInfoController : MonoBehaviour
         "外觀特徵：莖直立或分枝，葉片狹長，開黃色小花，果實細長。\n生長環境：常見於濕地、水田及水岸。",
         "外觀特徵：水生或濕生草本，莖可沿水面伸展，具有綠葉及黃色花朵。\n生長環境：常見於池塘、溝渠及淺水濕地。"
     };
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSelection() { SelectedPlantId = 0; }
+
     public static void OpenPlant(int id)
     {
         if (id < 1 || id > 5) { Debug.LogWarning("Invalid plant ID: " + id); return; }
@@ -52,6 +55,7 @@ public class PlantInfoController : MonoBehaviour
         }
         catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
         int id = SelectedPlantId;
+        SelectedPlantId = 0;
 #if UNITY_EDITOR
         // Direct scene Play is an editor-only preview, not a scan result.
         if (id == 0) id = previewId;
@@ -95,6 +99,7 @@ public class PlantInfoController : MonoBehaviour
             plantImage.sprite = sprite;
             plantImage.preserveAspect = true;
             plantImage.enabled = sprite != null;
+            if (!sprite) Debug.LogError("S3 missing plant image for ID " + id, this);
             if (sprite) FitPlantImage(sprite);
 
         }
