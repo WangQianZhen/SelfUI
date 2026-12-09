@@ -58,6 +58,7 @@ public class PlantInfoController : MonoBehaviour
             }
         }
         catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
+        InitializePageImages();
         int id = SelectedPlantId;
         SelectedPlantId = 0;
 #if UNITY_EDITOR
@@ -117,9 +118,30 @@ public class PlantInfoController : MonoBehaviour
 
         }
     }
-    void FitPlantImage(Sprite sprite)
+    void InitializePageImages()
     {
-        var rect = plantImage.rectTransform;
+        if (pages == null) return;
+        for (int i = 0; i < pages.Length; i++)
+        {
+            if (!pages[i]) continue;
+            var child = pages[i].transform.Find("Image");
+            if (!child) continue;
+            var image = child.GetComponent<Image>();
+            if (!image) continue;
+            if (!image.sprite && pictures != null && i < pictures.Length) image.sprite = pictures[i];
+            image.preserveAspect = true;
+            image.enabled = image.sprite != null;
+            var rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f,.64f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(368,368);
+            if (image.sprite) FitImage(image, image.sprite);
+        }
+    }
+    void FitPlantImage(Sprite sprite) { FitImage(plantImage, sprite); }
+    static void FitImage(Image image, Sprite sprite)
+    {
+        var rect = image.rectTransform;
         var parent = rect.parent as RectTransform;
         if (!parent || sprite.rect.height <= 0) return;
         float aspect = sprite.rect.width / sprite.rect.height;
