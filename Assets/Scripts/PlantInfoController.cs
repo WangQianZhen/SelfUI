@@ -7,6 +7,7 @@ public class PlantInfoController : MonoBehaviour
 {
     public TMP_Text plantName, introduction;
     public Image plantImage;
+    public GameObject[] pages = new GameObject[5];
     public Sprite[] pictures = new Sprite[5];
     public Texture2D[] textures = new Texture2D[5];
     private Sprite generatedSprite;
@@ -63,6 +64,7 @@ public class PlantInfoController : MonoBehaviour
         if (id >= 1 && id <= Names.Length) ShowPlant(id);
         else
         {
+            if (pages != null) foreach (var page in pages) if (page) page.SetActive(false);
             if (plantName) plantName.text = "尚未辨識植物";
             if (introduction) introduction.text = "請返回首頁，進入掃描頁面辨識植物。";
             if (plantImage) plantImage.enabled = false;
@@ -73,6 +75,14 @@ public class PlantInfoController : MonoBehaviour
     {
         if (id < 1 || id > 5) return;
         int i = id - 1;
+        if (pages != null && i < pages.Length && pages[i])
+        {
+            for (int j = 0; j < pages.Length; j++) if (pages[j]) pages[j].SetActive(j == i);
+            var page = pages[i].transform;
+            plantName = page.Find("PlanName(TMP)").GetComponent<TMP_Text>();
+            introduction = page.Find("introduce_Panel").GetComponentInChildren<TMP_Text>(true);
+            plantImage = page.Find("Image").GetComponent<Image>();
+        }
         if (plantName) plantName.text = Names[i];
         if (introduction)
         {
