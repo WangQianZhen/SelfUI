@@ -66,7 +66,8 @@ public static class S3Setup
         title.enableAutoSizing=true; title.fontSizeMin=18; title.fontSizeMax=32;
         intro.enableAutoSizing=true; intro.fontSizeMin=14; intro.fontSizeMax=22;
         image.color=Color.white; image.preserveAspect=true;
-        controller.ShowPlant(controller.previewId);
+        // Runtime controller displays the scan result; editor setup only binds assets.
+        image.sprite = sprites[Mathf.Clamp(controller.previewId, 1, sprites.Length) - 1];
         EditorUtility.SetDirty(controller);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
