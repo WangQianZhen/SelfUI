@@ -46,10 +46,13 @@ public class PlantInfoController : MonoBehaviour
         }
         try
         {
-            var font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft JhengHei","Noto Sans CJK TC","Noto Sans CJK SC","Noto Sans TC","PingFang TC"}, 32);
+            var font = Resources.Load<Font>("Fonts/jf-openhuninn-2.1");
+            if (!font) Debug.LogWarning("S3: place jf-openhuninn-2.1.ttf in Assets/Resources/Fonts.");
             if (font != null && font.HasCharacter('植'))
             {
                 fallbackFont = TMP_FontAsset.CreateFontAsset(font);
+                fallbackFont.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+                fallbackFont.isMultiAtlasTexturesEnabled = true;
                 foreach (var label in GetComponentsInChildren<TMP_Text>(true))
                     label.font = fallbackFont;
             }
@@ -70,7 +73,7 @@ public class PlantInfoController : MonoBehaviour
             if (plantImage) plantImage.enabled = false;
         }
     }
-    void OnDestroy() { if (generatedSprite) Destroy(generatedSprite); }
+    void OnDestroy() { if (generatedSprite) Destroy(generatedSprite); if (fallbackFont) Destroy(fallbackFont); }
     private void ShowPlant(int id)
     {
         if (id < 1 || id > 5) return;
