@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: 6b8fe33b5c46cd2438e7ba1cd83708f6
+guid: 448d0d1e9d0accc40bbe7b1a60d80dcb
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
-  fontSize: 39
+  fontSize: 16
   forceTextureCase: -2
   characterSpacing: 0
   characterPadding: 1
