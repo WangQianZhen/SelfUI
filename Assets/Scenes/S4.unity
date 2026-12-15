@@ -1222,7 +1222,7 @@ RectTransform:
   m_AnchorMin: {x: 0.0678392, y: 0.03081664}
   m_AnchorMax: {x: 0.90201, y: 0.110939905}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: -180, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &874964811
 MonoBehaviour:
@@ -1293,7 +1293,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.3137255, g: 0.40392157, b: 0.21176471, a: 1}
+  m_Color: {r: 0.60784316, g: 0.36862746, b: 0.21568628, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
