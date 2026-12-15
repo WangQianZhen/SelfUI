@@ -64,12 +64,14 @@ public static class S3NavigationIcons
             rect.sizeDelta = new Vector2(64,44);
             EditorUtility.SetDirty(rect);
         }
-        bool changed = image.sprite != null || image.preserveAspect || image.type != Image.Type.Simple || image.color != Color.white;
+        var rounded = RoundedBackground();
+        if (!rounded) return;
+        bool changed = image.sprite != rounded || image.preserveAspect || image.type != Image.Type.Sliced || image.color != Color.white;
         if (changed)
         {
             Undo.RecordObject(image, "Set S3 navigation icon");
-            image.sprite = null;
-            image.type = Image.Type.Simple;
+            image.sprite = rounded;
+            image.type = Image.Type.Sliced;
             image.preserveAspect = false;
             image.color = Color.white;
             EditorUtility.SetDirty(image);
@@ -112,5 +114,41 @@ public static class S3NavigationIcons
             }
         }
         if (changed || layoutChanged) EditorSceneManager.MarkSceneDirty(button.gameObject.scene);
+    }
+    static Sprite RoundedBackground()
+    {
+        const string path = "Assets/S3RoundedButton.png";
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (sprite) return sprite;
+        const int size = 64;
+        const float radius = 12f;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float dx = Mathf.Max(Mathf.Abs(x + .5f - size / 2f) - (size / 2f - radius), 0);
+            float dy = Mathf.Max(Mathf.Abs(y + .5f - size / 2f) - (size / 2f - radius), 0);
+            float alpha = Mathf.Clamp01(radius + .5f - Mathf.Sqrt(dx * dx + dy * dy));
+            tex.SetPixel(x, y, new Color(1, 1, 1, alpha));
+        }
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (!importer) return null;
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = 150;
+        importer.spriteBorder = new Vector4(13,13,13,13);
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteMeshType = SpriteMeshType.FullRect;
+        importer.SetTextureSettings(settings);
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 }
