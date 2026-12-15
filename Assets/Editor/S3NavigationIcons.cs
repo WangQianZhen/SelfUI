@@ -35,11 +35,15 @@ public static class S3NavigationIcons
         var paths = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/") &&
             p.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) &&
             new[] {name, name + "(1)", name + " (1)", name + "_icon"}.Contains(Path.GetFileNameWithoutExtension(p).ToLowerInvariant())).ToArray();
-        if (paths.Length != 1)
+        if (name != "lib" && paths.Length != 1)
         {
             Debug.LogWarning("S3 navigation: expected one PNG for " + name + ", found " + paths.Length);
             return;
         }
+        Sprite sprite;
+        if (name == "lib") sprite = LibraryIcon();
+        else
+        {
         var importer = AssetImporter.GetAtPath(paths[0]) as TextureImporter;
         if (!importer) return;
         if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
@@ -48,7 +52,8 @@ public static class S3NavigationIcons
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.SaveAndReimport();
         }
-        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(paths[0]);
+        sprite = AssetDatabase.LoadAssetAtPath<Sprite>(paths[0]);
+        }
         var image = button.GetComponent<Image>();
         if (!sprite || !image) return;
         var rect = button.GetComponent<RectTransform>();
@@ -148,6 +153,32 @@ public static class S3NavigationIcons
         importer.ReadTextureSettings(settings);
         settings.spriteMeshType = SpriteMeshType.FullRect;
         importer.SetTextureSettings(settings);
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+    static Sprite LibraryIcon()
+    {
+        const string path = "Assets/S3LibraryLines.png";
+        var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing) return existing;
+        var tex = new Texture2D(64,64,TextureFormat.RGBA32,false);
+        for (int y=0;y<64;y++)
+        for (int x=0;x<64;x++)
+        {
+            bool line = x>=15 && ((x<49 && y>=37 && y<41) || (x<37 && y>=22 && y<26));
+            tex.SetPixel(x,y,new Color(0,0,0,line?1:0));
+        }
+        tex.Apply();
+        File.WriteAllBytes(path,tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (!importer) return null;
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
