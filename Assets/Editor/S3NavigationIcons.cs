@@ -51,13 +51,26 @@ public static class S3NavigationIcons
         var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(paths[0]);
         var image = button.GetComponent<Image>();
         if (!sprite || !image) return;
-        bool changed = image.sprite != sprite || !image.preserveAspect || image.type != Image.Type.Simple || image.color != Color.white;
+        var rect = button.GetComponent<RectTransform>();
+        bool left = name == "house";
+        var anchor = new Vector2(left ? 0 : 1, 1);
+        var position = new Vector2(left ? 20 : -20, -20);
+        bool layoutChanged = rect.anchorMin != anchor || rect.anchorMax != anchor || rect.pivot != anchor || rect.anchoredPosition != position || rect.sizeDelta != new Vector2(64,44);
+        if (layoutChanged)
+        {
+            Undo.RecordObject(rect, "Resize S3 navigation button");
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(64,44);
+            EditorUtility.SetDirty(rect);
+        }
+        bool changed = image.sprite != null || image.preserveAspect || image.type != Image.Type.Simple || image.color != Color.white;
         if (changed)
         {
             Undo.RecordObject(image, "Set S3 navigation icon");
-            image.sprite = sprite;
+            image.sprite = null;
             image.type = Image.Type.Simple;
-            image.preserveAspect = true;
+            image.preserveAspect = false;
             image.color = Color.white;
             EditorUtility.SetDirty(image);
         }
@@ -69,6 +82,35 @@ public static class S3NavigationIcons
             EditorUtility.SetDirty(label);
             changed = true;
         }
-        if (changed) EditorSceneManager.MarkSceneDirty(button.gameObject.scene);
+        var child = button.transform.Find("S3 Icon");
+        Image foreground;
+        if (!child)
+        {
+            var go = new GameObject("S3 Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            Undo.RegisterCreatedObjectUndo(go, "Create S3 icon");
+            go.transform.SetParent(button.transform, false);
+            foreground = go.GetComponent<Image>();
+            changed = true;
+        }
+        else foreground = child.GetComponent<Image>();
+        if (foreground)
+        {
+            var fr = foreground.rectTransform;
+            if (foreground.sprite != sprite || !foreground.preserveAspect || foreground.raycastTarget || fr.anchorMin != Vector2.zero || fr.anchorMax != Vector2.one || fr.offsetMin != new Vector2(5,5) || fr.offsetMax != new Vector2(-5,-5))
+            {
+                Undo.RecordObjects(new UnityEngine.Object[] {foreground, fr}, "Set S3 foreground icon");
+                foreground.sprite = sprite;
+                foreground.preserveAspect = true;
+                foreground.raycastTarget = false;
+                fr.anchorMin = Vector2.zero;
+                fr.anchorMax = Vector2.one;
+                fr.offsetMin = new Vector2(5,5);
+                fr.offsetMax = new Vector2(-5,-5);
+                EditorUtility.SetDirty(foreground);
+                EditorUtility.SetDirty(fr);
+                changed = true;
+            }
+        }
+        if (changed || layoutChanged) EditorSceneManager.MarkSceneDirty(button.gameObject.scene);
     }
 }
