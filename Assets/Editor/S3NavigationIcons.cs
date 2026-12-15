@@ -32,28 +32,7 @@ public static class S3NavigationIcons
     static void Bind(Button button, string name)
     {
         if (!button) return;
-        var paths = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/") &&
-            p.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) &&
-            new[] {name, name + "(1)", name + " (1)", name + "_icon"}.Contains(Path.GetFileNameWithoutExtension(p).ToLowerInvariant())).ToArray();
-        if (name != "lib" && paths.Length != 1)
-        {
-            Debug.LogWarning("S3 navigation: expected one PNG for " + name + ", found " + paths.Length);
-            return;
-        }
-        Sprite sprite;
-        if (name == "lib") sprite = LibraryIcon();
-        else
-        {
-        var importer = AssetImporter.GetAtPath(paths[0]) as TextureImporter;
-        if (!importer) return;
-        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
-        {
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.SaveAndReimport();
-        }
-        sprite = AssetDatabase.LoadAssetAtPath<Sprite>(paths[0]);
-        }
+        Sprite sprite = name == "lib" ? LibraryIcon() : HomeIcon();
         var image = button.GetComponent<Image>();
         if (!sprite || !image) return;
         var rect = button.GetComponent<RectTransform>();
@@ -179,6 +158,41 @@ public static class S3NavigationIcons
         importer.mipmapEnabled = false;
         importer.alphaIsTransparency = true;
         importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+    static Sprite HomeIcon()
+    {
+        const string path = "Assets/S3HomeOutline.png";
+        var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing) return existing;
+        var tex = new Texture2D(64,64,TextureFormat.RGBA32,false);
+        Vector2[] points = {new Vector2(11,34),new Vector2(32,51),new Vector2(53,34),
+            new Vector2(47,34),new Vector2(47,14),new Vector2(37,14),new Vector2(37,28),
+            new Vector2(27,28),new Vector2(27,14),new Vector2(17,14),new Vector2(17,34)};
+        for(int y=0;y<64;y++)
+        for(int x=0;x<64;x++)
+        {
+            var p = new Vector2(x+.5f,y+.5f);
+            float d = 100;
+            for(int i=0;i<points.Length-1;i++)
+            {
+                var a=points[i]; var v=points[i+1]-a;
+                d=Mathf.Min(d,Vector2.Distance(p,a+v*Mathf.Clamp01(Vector2.Dot(p-a,v)/v.sqrMagnitude)));
+            }
+            tex.SetPixel(x,y,new Color(0,0,0,Mathf.Clamp01(2.5f-d)));
+        }
+        tex.Apply();
+        File.WriteAllBytes(path,tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+        var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+        if(!importer) return null;
+        importer.textureType=TextureImporterType.Sprite;
+        importer.spriteImportMode=SpriteImportMode.Single;
+        importer.mipmapEnabled=false;
+        importer.alphaIsTransparency=true;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
