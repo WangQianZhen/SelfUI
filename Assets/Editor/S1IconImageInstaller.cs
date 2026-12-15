@@ -50,7 +50,7 @@ public static class S1IconImageInstaller
             return;
         }
 
-        string homePath = FindImageAsset("house", "home");
+        string homePath = FindImageAsset("home_icon_fixed", "house", "home");
         string libraryPath = FindImageAsset("lib", "library");
 
         if (string.IsNullOrEmpty(homePath) || string.IsNullOrEmpty(libraryPath))
