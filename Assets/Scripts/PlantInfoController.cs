@@ -58,6 +58,7 @@ public class PlantInfoController : MonoBehaviour
             }
         }
         catch (System.Exception ex) { Debug.LogWarning("S3 font fallback: " + ex.Message); }
+        ApplyIntroductionColors();
         InitializePageImages();
         int id = SelectedPlantId;
         SelectedPlantId = 0;
@@ -90,6 +91,8 @@ public class PlantInfoController : MonoBehaviour
         if (plantName) plantName.text = Names[i];
         if (introduction)
         {
+            introduction.color = new Color32(38, 52, 27, 255);
+            introduction.enableVertexGradient = false;
             introduction.richText = true;
             introduction.enableAutoSizing = true;
             introduction.fontSizeMin = 14;
@@ -116,6 +119,21 @@ public class PlantInfoController : MonoBehaviour
             if (!sprite) Debug.LogError("S3 missing plant image for ID " + id, this);
             if (sprite) FitPlantImage(sprite);
 
+        }
+    }
+    void ApplyIntroductionColors()
+    {
+        if (pages == null) return;
+        foreach (var page in pages)
+        {
+            if (!page) continue;
+            var panel = page.transform.Find("introduce_Panel");
+            if (!panel) continue;
+            foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.color = new Color32(38, 52, 27, 255);
+                label.enableVertexGradient = false;
+            }
         }
     }
     void InitializePageImages()
