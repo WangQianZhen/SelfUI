@@ -56,34 +56,26 @@ public static class S2ScanSceneBuilder
         RectTransform root = ui.GetComponent<RectTransform>();
 
         // AR camera feed remains visible. No opaque full-screen panel.
-        Image header = AddImage(root, "S2_Header", Olive,
+        Image header = AddImage(root, "S2_Header", new Color(0.3283019f, 0.3283019f, 0.3283019f, 1f),
             new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 0),
-            new Vector2(0, 82), new Vector2(0.5f, 1));
-
-        TMP_Text title = AddText(header.rectTransform, "S2_Header_Title", "SCAN", 25,
-            Color.white, new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(160, 50));
+            new Vector2(0, 86), new Vector2(0.5f, 1));
 
         Image home = AddImage(header.rectTransform, "S2_Home_Button", Color.white,
-            new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(48, 0),
-            new Vector2(58, 48));
-        Sprite homeSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/img/home_icon_fixed.png");
-        Image homePicture = AddImage(home.rectTransform, "Home_Artwork", Color.white,
-            Mid, Mid, Vector2.zero, new Vector2(29, 29));
-        homePicture.sprite = homeSprite;
-        homePicture.preserveAspect = true;
-        homePicture.raycastTarget = false;
-        if (homeSprite == null)
-        {
-            TMP_Text fallback = AddText(home.rectTransform, "Home_Fallback", "HOME", 13, Olive,
-                Mid, Vector2.zero, new Vector2(50, 30));
-        }
+            new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(40.5f, 0),
+            new Vector2(61, 61));
+        // Match S4's actual Home/Lib text navigation rather than the previous icons.
+        home.type = Image.Type.Sliced;
+        AddText(home.rectTransform, "Header_Home_TMP", "Home", 18,
+            new Color(0.19607843f, 0.19607843f, 0.19607843f), Mid, Vector2.zero,
+            new Vector2(54, 54));
 
         Image library = AddImage(header.rectTransform, "S2_Library_Button", Color.white,
-            new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-48, 0),
-            new Vector2(58, 48));
-        for (int i = 0; i < 3; i++)
-            AddImage(library.rectTransform, "Menu_Line_" + i, new Color(0.07f, 0.07f, 0.07f),
-                Mid, Mid, new Vector2(0, 7 - i * 7), new Vector2(21, 2)).raycastTarget = false;
+            new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-40.5f, 0),
+            new Vector2(61, 61));
+        library.type = Image.Type.Sliced;
+        AddText(library.rectTransform, "Header_Lib_TMP", "Lib", 18,
+            new Color(0.19607843f, 0.19607843f, 0.19607843f), Mid, Vector2.zero,
+            new Vector2(54, 54));
 
         Button homeButton = home.gameObject.AddComponent<Button>();
         homeButton.targetGraphic = home;

@@ -139,6 +139,12 @@ public static class S1IconImageInstaller
             return false;
         }
 
+        // S4-style text navigation is intentional. Do not hide Home/Lib labels
+        // or reapply the old image icons when S1 is opened in Unity.
+        if (buttonObject.transform.Find("Header_Home_TMP") != null
+            || buttonObject.transform.Find("Header_Lib_TMP") != null)
+            return false;
+
         Button button = buttonObject.GetComponent<Button>();
         if (button == null)
         {
