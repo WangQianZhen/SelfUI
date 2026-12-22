@@ -3,9 +3,23 @@ using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
-    // 按下 LIB 按鈕，切換至 S4
-    public void GoToLibrary()
+    public void GoToHome() => LoadScene("S1");
+    public void GoToScan() => LoadScene("S2");
+    public void GoToLibrary() => LoadScene("S4");
+
+    public void QuitApp()
     {
-        SceneManager.LoadScene("S4");
+        Application.Quit();
+    }
+
+    private static void LoadScene(string sceneName)
+    {
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogWarning($"Scene '{sceneName}' is not enabled in the Build Profiles Scene List.");
+            return;
+        }
+
+        SceneManager.LoadScene(sceneName);
     }
 }
