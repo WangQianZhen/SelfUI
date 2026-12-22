@@ -40,10 +40,12 @@ public class S2ScanUI : MonoBehaviour
     {
         if (found) return;
         string key = "FZS_Unlocked_" + plantId;
-        bool alreadyCollected = PlayerPrefs.GetInt(key, 0) == 1;
+        bool alreadyCollected = PlayerPrefs.GetInt(key, 0) == 1 || LibraryManager.IsPlantIdCollected((int)plantId + 1);
         if (!alreadyCollected)
         {
             PlayerPrefs.SetInt(key, 1);
+            // Keep the authentic PJH/S4 collection screen in sync with scans.
+            LibraryManager.CollectScannedPlant((int)plantId + 1);
         }
 
         PlayerPrefs.SetString("FZS_SelectedPlant", plantId.ToString());
