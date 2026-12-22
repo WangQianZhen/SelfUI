@@ -48,8 +48,8 @@
 
 - 首次辨識存 `PlayerPrefs.SetInt("FZS_Unlocked_" + PlantId, 1)`。
 - 再次辨識顯示 `ALREADY COLLECTED`；首次顯示 `NEW PLANT DISCOVERED`。
-- 進入 S3 前儲存 `FZS_SelectedPlant` 字串，S3 後續開發須依此讀取植物資訊。
-- **S3 植物介紹內容、S4 收藏 UI 與五種植物敘述不屬於本次修改**，不應宣稱已串接完成。
+- 進入 S3 前儲存 `FZS_SelectedPlant` 字串，目前已整合 LUH 版本的 S3：S2 透過 `PlantInfoController.OpenPlant(plantId)` 傳送 1～5 的植物 ID，`FZS_SelectedPlant` 額外保留作為相容紀錄。
+- 已合併 LUH/S3 的植物介紹內容、PJH/S4 的收藏 UI 與五種植物文字；但尚未經 Unity Editor／Android 執行驗收，不應宣稱已測試通過。
 
 ## 驗收清單
 
@@ -60,7 +60,7 @@
 - [ ] 已從最新版 Dataset 建立 `plant_05` 臺灣水龍的 Image Target 並測試。
 - [ ] 掃描五張圖卡都能觸發對應 OnRecognized。
 - [ ] 首次顯示 NEW PLANT DISCOVERED，重掃顯示 ALREADY COLLECTED。
-- [ ] S3 可讀取 FZS_SelectedPlant。
+- [ ] 辨識 plant_01～plant_05 後，LUH/S3 透過 PlantInfoController 接收正確的 1～5 植物 ID。
 - [ ] Android 真機確認攝影機權限、旋轉、畫面安全區、掃描框與按鈕點擊。
 
 ## 目前驗證
