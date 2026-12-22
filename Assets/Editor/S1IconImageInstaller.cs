@@ -42,6 +42,10 @@ public static class S1IconImageInstaller
 
     private static void ApplyIcons(bool verbose)
     {
+        // PJH/S4 is now the canonical top navigation. Never override its icon.
+        if (GameObject.Find("PJH_S4_Header_Overlay") != null)
+            return;
+
         Scene active = SceneManager.GetActiveScene();
         if (!active.IsValid() || active.path != ScenePath)
         {
