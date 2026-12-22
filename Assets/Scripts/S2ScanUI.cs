@@ -19,6 +19,7 @@ public class S2ScanUI : MonoBehaviour
     [SerializeField] private float transitionDelay = 1.2f;
     private bool found;
     private float navigateAt;
+    private int selectedPlantId;
 
     public void SetStatusLabel(TMP_Text label) => statusText = label;
 
@@ -32,21 +33,20 @@ public class S2ScanUI : MonoBehaviour
         if (found && Time.time >= navigateAt)
         {
             found = false;
-            SceneManager.LoadScene("S3");
+            // LUH S3 reads PlantInfoController.SelectedPlantId rather than PlayerPrefs.
+            PlantInfoController.OpenPlant(selectedPlantId);
         }
     }
 
     public void OnRecognized(S2PlantId plantId)
     {
         if (found) return;
+        selectedPlantId = (int)plantId + 1;
         string key = "FZS_Unlocked_" + plantId;
-        bool alreadyCollected = PlayerPrefs.GetInt(key, 0) == 1 || LibraryManager.IsPlantIdCollected((int)plantId + 1);
-        if (!alreadyCollected)
-        {
-            PlayerPrefs.SetInt(key, 1);
-            // Keep the authentic PJH/S4 collection screen in sync with scans.
-            LibraryManager.CollectScannedPlant((int)plantId + 1);
-        }
+        bool alreadyCollected = PlayerPrefs.GetInt(key, 0) == 1 || LibraryManager.IsPlantIdCollected(selectedPlantId);
+        PlayerPrefs.SetInt(key, 1);
+        // PJH S4 stores collection state separately, so update both save formats.
+        LibraryManager.CollectScannedPlant(selectedPlantId);
 
         PlayerPrefs.SetString("FZS_SelectedPlant", plantId.ToString());
         PlayerPrefs.Save();
