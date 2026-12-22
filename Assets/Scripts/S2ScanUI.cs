@@ -5,11 +5,11 @@ using UnityEngine.SceneManagement;
 
 public enum S2PlantId
 {
-    CeibaSpeciosa,     // 美人樹
-    GonostegiaHirta,   // 合子草 (verify actual card label)
-    EvolvulusAlsinoides, // 土丁桂
-    LudwigiaOctovalvis, // 水丁香
-    LudwigiaAdscendens // 台灣水龍
+    MeiRenShu,     // 美人樹
+    HeZiCao,   // 合子草
+    TuDingGui, // 土丁桂
+    ShuiDingXiang, // 水丁香
+    TaiWanShuiLong // 台灣水龍
 }
 
 /// <summary>AR scan UI / local collection state. No network required.</summary>
