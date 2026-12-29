@@ -14,7 +14,6 @@ using UnityEngine.UI;
 /// Builds the S2 scanning overlay in the actual Unity Editor (rather than writing invalid scene YAML).
 /// Safe to reopen: does nothing if S2_Scan_UI already exists.
 /// </summary>
-[InitializeOnLoad]
 public static class S2ScanSceneBuilder
 {
     private const string ScenePath = "Assets/Scenes/S2.unity";
@@ -24,13 +23,7 @@ public static class S2ScanSceneBuilder
     private static readonly Color Platinum = FromHex("#E1E7E6");
     private static readonly Color Coconut = FromHex("#9B5E37");
 
-    static S2ScanSceneBuilder()
-    {
-        EditorSceneManager.sceneOpened += (_, __) => EditorApplication.delayCall += BuildIfNeeded;
-        EditorApplication.delayCall += BuildIfNeeded;
-    }
-
-    [MenuItem("Tools/S2/Build Scan UI")]
+    [MenuItem("Tools/S2/Build Scan UI (Only If Missing)")]
     public static void BuildFromMenu() => BuildIfNeeded();
 
     private static void BuildIfNeeded()
