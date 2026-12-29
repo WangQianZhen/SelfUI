@@ -1,58 +1,51 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public enum S2PlantId
 {
-    MeiRenShu,     // 美人樹
-    HeZiCao,   // 合子草
-    TuDingGui, // 土丁桂
-    ShuiDingXiang, // 水丁香
-    TaiWanShuiLong // 台灣水龍
+    MeiRenShu = 0,       // 美人樹 / plant_01
+    HeZiCao = 1,         // 合子草 / plant_02
+    TuDingGui = 2,       // 土丁桂 / plant_03
+    ShuiDingXiang = 3,   // 水丁香 / plant_04
+    TaiWanShuiLong = 4   // 臺灣水龍 / plant_05
 }
 
-/// <summary>AR scan UI / local collection state. No network required.</summary>
+/// <summary>Handles five AR card recognitions, persistent S4 collection and S3 navigation.</summary>
 public class S2ScanUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text statusText;
-    [SerializeField] private float transitionDelay = 1.2f;
-    private bool found;
+    [SerializeField, Min(0f)] private float transitionDelay = 1.2f;
+
+    private bool recognized;
     private float navigateAt;
     private int selectedPlantId;
 
     public void SetStatusLabel(TMP_Text label) => statusText = label;
 
-    private void Start()
-    {
-        SetStatus("POINT CAMERA AT A PLANT CARD");
-    }
+    private void Start() => SetStatus("POINT CAMERA AT A PLANT CARD");
 
     private void Update()
     {
-        if (found && Time.time >= navigateAt)
-        {
-            found = false;
-            // LUH S3 reads PlantInfoController.SelectedPlantId rather than PlayerPrefs.
-            PlantInfoController.OpenPlant(selectedPlantId);
-        }
+        if (!recognized || Time.time < navigateAt) return;
+        recognized = false;
+        PlantInfoController.OpenPlant(selectedPlantId);
     }
 
     public void OnRecognized(S2PlantId plantId)
     {
-        if (found) return;
-        selectedPlantId = (int)plantId + 1;
-        string key = "FZS_Unlocked_" + plantId;
-        bool alreadyCollected = PlayerPrefs.GetInt(key, 0) == 1 || LibraryManager.IsPlantIdCollected(selectedPlantId);
-        PlayerPrefs.SetInt(key, 1);
-        // PJH S4 stores collection state separately, so update both save formats.
-        LibraryManager.CollectScannedPlant(selectedPlantId);
+        // Accept only the five registered cards and the first recognized target.
+        int plantIdOneBased = (int)plantId + 1;
+        if (recognized || plantIdOneBased < 1 || plantIdOneBased > LibraryManager.PlantCount)
+            return;
 
-        PlayerPrefs.SetString("FZS_SelectedPlant", plantId.ToString());
-        PlayerPrefs.Save();
-        SetStatus(alreadyCollected ? "ALREADY COLLECTED" : "NEW PLANT DISCOVERED");
-        found = true;
-        navigateAt = Time.time + Mathf.Max(0.3f, transitionDelay);
+        recognized = true;
+        selectedPlantId = plantIdOneBased;
+
+        // S4 owns the only persistent collection key set: PlantCollected_0 .. 4.
+        bool newlyCollected = LibraryManager.CollectScannedPlant(selectedPlantId);
+        SetStatus(newlyCollected ? "NEW PLANT DISCOVERED" : "ALREADY COLLECTED");
+        navigateAt = Time.time + transitionDelay;
     }
 
     public void GoHome() => SceneManager.LoadScene("S1");
