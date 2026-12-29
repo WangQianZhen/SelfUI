@@ -1,19 +1,12 @@
 using UnityEngine;
-
-#if VUFORIA_ENABLED
 using Vuforia;
-#endif
 
-/// <summary>
-/// Attach to each Vuforia Image Target after importing the five-card target database.
-/// Select the corresponding plant in the Inspector.
-/// </summary>
+/// <summary>Forwards real image-target recognition to the single S2 scan controller.</summary>
+[RequireComponent(typeof(ImageTargetBehaviour))]
 public class S2PlantTargetObserver : MonoBehaviour
 {
     [SerializeField] private S2PlantId plantId;
     [SerializeField] private S2ScanUI scanUI;
-
-#if VUFORIA_ENABLED
     private ObserverBehaviour observer;
 
     private void OnEnable()
@@ -21,10 +14,12 @@ public class S2PlantTargetObserver : MonoBehaviour
         observer = GetComponent<ObserverBehaviour>();
         if (observer == null)
         {
-            Debug.LogWarning("S2: Add this component to a Vuforia Image Target.", this);
+            Debug.LogError("S2: The plant target is missing a Vuforia ObserverBehaviour.", this);
             return;
         }
         observer.OnTargetStatusChanged += OnTargetStatusChanged;
+        // Recognition can already be active when this script is enabled.
+        OnTargetStatusChanged(observer, observer.TargetStatus);
     }
 
     private void OnDisable()
@@ -35,20 +30,9 @@ public class S2PlantTargetObserver : MonoBehaviour
 
     private void OnTargetStatusChanged(ObserverBehaviour target, TargetStatus status)
     {
-        // Only real recognition, not extended inertial tracking.
-        if (status.Status != Status.TRACKED)
-            return;
-
-        if (scanUI == null)
-            scanUI = FindFirstObjectByType<S2ScanUI>();
-
-        if (scanUI != null)
-            scanUI.OnRecognized(plantId);
+        if (status.Status != Status.TRACKED) return;
+        if (scanUI == null) scanUI = FindFirstObjectByType<S2ScanUI>();
+        if (scanUI != null) scanUI.OnRecognized(plantId);
+        else Debug.LogError("S2: No S2ScanUI controller found.", this);
     }
-#else
-    private void Start()
-    {
-        Debug.LogWarning("S2: Vuforia package not installed. Install the provided 11.4.4 package, then add ARCamera + five Image Targets.", this);
-    }
-#endif
 }
